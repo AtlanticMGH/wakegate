@@ -57,3 +57,46 @@ pub fn parse_ip(ip_str: &str) -> Vec<u8> {
     }
     ip
 }
+
+
+
+
+//-------------tests-------------
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_mac_works() {
+        let mac = "1a:2b:3c:4d:5e:6f";
+        let result = parse_mac(&mac);
+        assert_eq!(result, [0x1a, 0x2b, 0x3c, 0x4d, 0x5e, 0x6f]);
+    }
+
+    #[test]
+    fn read_device_mac_works() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/devices.json");
+        let mac1 = read_device_mac(path, "server1");
+        let mac2 = read_device_mac(path, "server2");
+
+        //for later implementation
+        //let mac_err = read_device_mac(path, "server3");
+
+        assert_eq!(mac1, "1a:2b:3c:4d:5e:6f");
+        assert_eq!(mac2, "f6:e5:d4:c3:b2:a1");
+    }
+
+    #[test]
+    fn read_device_ip_works() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/devices.json");
+        let ip1 = read_device_ip(path, "server1");
+        let ip2 = read_device_ip(path, "server2");
+
+        //for later implementation
+        //let ip_err = read_device_mac(path, "server3");
+
+        assert_eq!(ip1, "192.0.2.1");
+        assert_eq!(ip2, "198.51.100.2");
+    }
+
+}
