@@ -11,7 +11,7 @@ pub fn socket_main(mac: [u8; 6], ip: &str) -> std::io::Result<()> {
 
         let send = socket.send_to(&packet, &target).unwrap();
     }
-     // the socket is closed herei
+     // the socket is closed here
     Ok(())
 }
 

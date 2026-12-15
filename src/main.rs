@@ -2,9 +2,23 @@ mod udp_socket;
 mod json_handler;
 
 fn main() {
-    let mac_str = json_handler::read_device_mac("devices.json", "server1");
-    let ip = json_handler::read_device_ip("devices.json", "server1");
-    let mac = json_handler::parse_mac(&mac_str);
+    let mac = match json_handler::read_device_mac("devices.json", "server1"){
+        Ok(mac) => mac,
+        Err(e) => {
+            eprintln!("Error {}", e);
+            return;
+        }
+    };
 
-    udp_socket::socket_main(mac, &ip);
+    let ip = match json_handler::read_device_ip("devices.json", "server1"){
+        Ok(ip) => ip,
+        Err(e) => {
+            eprintln!("Error {}", e);
+            return;
+        }
+    };
+    let sent = match udp_socket::socket_main(mac, &ip){
+        Ok(()) => println!("Magic packet sent"),
+        Err(e) => eprintln!("Error sending magic packet!"),
+    };
 }
