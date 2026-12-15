@@ -1,0 +1,8 @@
+{
+    "devices": {
+        "server1": {
+            "mac":"mac address",
+            "ip": "local ip address"
+        }
+    }
+}
