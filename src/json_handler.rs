@@ -49,14 +49,25 @@ pub fn parse_mac(mac_str: &str) -> Result<[u8; 6], String> {
     let bytes: Vec<u8> = mac_str
         .split(':')
         .map(|part| {
+            if part.len() != 2 || !part.bytes().all(|b| b.is_ascii_hexdigit()){
+                return Err(format!("Invalid part '{}': must be exactly 2 hex digits", part));
+            }
             u8::from_str_radix(part.trim(), 16)
                 .map_err(|e| format!("Invalid part '{}': {}", part, e))
         })
         .collect::<Result<_, _>>()?;
 
-    bytes
+    let mac: [u8; 6] = bytes
         .try_into()
-        .map_err(|v: Vec<u8>| format!("MAC has to consist of 6 Bytes, but {} were given", v.len()))
+        .map_err(|v: Vec<u8>| format!("MAC has to consist of 6 Bytes, but {} were given", v.len()))?;
+
+    if mac == [0x00; 6]{
+        return Err("MAC cannot be all 0".to_string());
+    }else if mac[0] % 2 != 0{
+        return Err("MAC address is not valid, first value cannot be odd".to_string());
+    }
+
+    Ok(mac)
 }
 
 
@@ -85,20 +96,28 @@ mod tests {
 
     #[test]
     fn read_device_mac_works() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/devices.json");
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/test-devices.json");
         let mac1 = read_device_mac(path, "server1").unwrap();
         let mac2 = read_device_mac(path, "server2").unwrap();
 
-        //for later implementation
-        //let mac_err = read_device_mac(path, "server3");
+        let mac_err1 = read_device_mac(path, "server3");
+        let mac_err2 = read_device_mac(path, "server4");
+        let mac_err3 = read_device_mac(path, "server5");
+        let mac_err4 = read_device_mac(path, "server6");
+        let mac_err5 = read_device_mac(path, "server7");
 
         assert_eq!(mac1, [0x1a, 0x2b, 0x3c, 0x4d, 0x5e, 0x6f]);
         assert_eq!(mac2, [0xf6, 0xe5, 0xd4, 0xc3, 0xb2, 0xa1]);
+        assert_eq!(mac_err1.unwrap_err(), "Invalid part '1aa': must be exactly 2 hex digits");
+        assert_eq!(mac_err2.unwrap_err(), "MAC address is not valid, first value cannot be odd");
+        assert_eq!(mac_err3.unwrap_err(), "MAC cannot be all 0");
+        assert_eq!(mac_err4.unwrap_err(), "MAC address is not valid, first value cannot be odd");
+        assert_eq!(mac_err5.unwrap_err(), "Invalid part 'fh': must be exactly 2 hex digits");
     }
 
     #[test]
     fn read_device_ip_works() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/devices.json");
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/test-devices.json");
         let ip1 = read_device_ip(path, "server1").unwrap();
         let ip2 = read_device_ip(path, "server2").unwrap();
 
