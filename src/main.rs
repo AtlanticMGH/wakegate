@@ -1,5 +1,6 @@
-mod udp_socket;
-mod json_handler;
+mod wol;
+use wol::udp_socket;
+use wol::json_handler;
 
 fn main() {
     let mac = match json_handler::read_device_mac("devices.json", "server1"){
