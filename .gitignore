@@ -3,3 +3,4 @@ devices.json
 /src/web/ui/gateway-ui/README.md
 node_modules/
 dist/
+static/

@@ -33,8 +33,14 @@ export default function App() {
       try {
         const s = await getStatus()
         if (!stopped) { setStatus(s); setError('') }
-      } catch {
-        if (!stopped) { setStatus(null); setError('The Pi is not responding. Check the network and the daemon.') }
+      } catch (e) {
+        console.error(e)
+        if (!stopped) {
+          setStatus(null)
+          setError(e.message.startsWith('HTTP')
+            ? `The daemon returned ${e.message} for /status.`
+            : 'Cannot reach the daemon at /status. Is it running?')
+        }
       }
       try {
         const h = await getHistory()
@@ -92,7 +98,7 @@ export default function App() {
           <button disabled={!!pending} onClick={() => setConfirm(true)}>Shut down</button>
         ) : (
           <button className="primary" disabled={!!pending || !status} onClick={() => send(wake, true)}>
-            Wake server
+            wake server
           </button>
         )}
       </section>
