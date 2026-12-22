@@ -7,6 +7,7 @@ use std::io::BufReader;
 struct Device {
     mac: String,
     ip: String,
+    broadcast: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -42,6 +43,17 @@ pub fn read_device_ip(path: &str, name: &str) -> Result<String, String> {
     root.devices
         .get(name)
         .map(|d| d.ip.clone())
+        .ok_or_else(|| format!("Device '{}' not found", name))
+}
+
+pub fn read_device_broadcast(path: &str, name: &str) -> Result<String, String> {
+    let root: Root = match load_root(path){
+        Ok(root) => root,
+        Err(e) => return Err(format!("Error {}", e)),
+    };
+    root.devices
+        .get(name)
+        .map(|d| d.broadcast.clone())
         .ok_or_else(|| format!("Device '{}' not found", name))
 }
 

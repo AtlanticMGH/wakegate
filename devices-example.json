@@ -2,7 +2,8 @@
     "devices": {
         "server1": {
             "mac":"mac address",
-            "ip": "local ip address"
+            "ip": "local ip address",
+            "broadcast": "subnet broadcast address"
         }
     }
 }
