@@ -3,16 +3,22 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::BufReader;
 
-#[derive(Debug, Deserialize)]
-struct Device {
+#[derive(Debug, Deserialize, Clone)]
+struct TargetDevice {
     mac: String,
     ip: String,
     broadcast: String,
 }
 
+#[derive(Debug, Deserialize, Clone)]
+struct SenderDevice {
+    tailscale_ipv4: String,
+}
+
 #[derive(Debug, Deserialize)]
 struct Root {
-    devices: HashMap<String, Device>,
+    wol_target_devices: HashMap<String, TargetDevice>,
+    wol_sender_devices: HashMap<String, SenderDevice>,
 }
 
 fn load_root(path: &str) -> Result<Root, String> {
@@ -21,40 +27,40 @@ fn load_root(path: &str) -> Result<Root, String> {
         .map_err(|e| format!("Invalid json: {}", e))
 }
 
-pub fn read_device_mac(path: &str, name: &str) -> Result<[u8;6], String> {
-    let root: Root = match load_root(path){
-        Ok(root) => root,
-        Err(e) => return Err(format!("Error {}", e)),
-    };
-    let mac = root.devices
-                  .get(name)
-                  .ok_or_else(|| format!("Device {} not found", name))?
-                  .mac
-                  .clone();
+fn load_target_device(path: &str, name: &str) -> Result<TargetDevice, String> {
+    let root = load_root(path)?;
+    root.wol_target_devices
+        .get(name)
+        .cloned()
+        .ok_or_else(|| format!("Target device '{}' not found", name))
+}
 
-    parse_mac(&mac)
+fn load_sender_device(path: &str, name: &str) -> Result<SenderDevice, String> {
+    let root = load_root(path)?;
+    root.wol_sender_devices
+        .get(name)
+        .cloned()
+        .ok_or_else(|| format!("Sender device '{}' not found", name))
+}
+
+pub fn read_device_mac(path: &str, name: &str) -> Result<[u8;6], String> {
+    let device = load_target_device(path, name)?;
+    parse_mac(&device.mac)
 }
 
 pub fn read_device_ip(path: &str, name: &str) -> Result<String, String> {
-    let root: Root = match load_root(path){
-        Ok(root) => root,
-        Err(e) => return Err(format!("Error {}", e)),
-    };
-    root.devices
-        .get(name)
-        .map(|d| d.ip.clone())
-        .ok_or_else(|| format!("Device '{}' not found", name))
+    let device = load_target_device(path, name)?;
+    Ok(device.ip)
 }
 
 pub fn read_device_broadcast(path: &str, name: &str) -> Result<String, String> {
-    let root: Root = match load_root(path){
-        Ok(root) => root,
-        Err(e) => return Err(format!("Error {}", e)),
-    };
-    root.devices
-        .get(name)
-        .map(|d| d.broadcast.clone())
-        .ok_or_else(|| format!("Device '{}' not found", name))
+    let device = load_target_device(path, name)?;
+    Ok(device.broadcast)
+}
+
+pub fn read_sender_tailscale_ipv4(path: &str, name: &str) -> Result<String, String> {
+    let device = load_sender_device(path, name)?;
+    Ok(device.tailscale_ipv4)
 }
 
 pub fn parse_mac(mac_str: &str) -> Result<[u8; 6], String> {
