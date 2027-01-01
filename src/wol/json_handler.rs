@@ -1,7 +1,8 @@
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::BufReader;
+use std::net::IpAddr;
 
 #[derive(Debug, Deserialize, Clone)]
 struct TargetDevice {
@@ -86,6 +87,21 @@ pub fn parse_mac(mac_str: &str) -> Result<[u8; 6], String> {
     }
 
     Ok(mac)
+}
+
+pub fn read_allowed_sender_ips(path: &str) -> Result<HashSet<IpAddr>, String> {
+    let root = load_root(path)?;
+    let mut ips = HashSet::new();
+
+    for(name, device) in &root.wol_sender_devices {
+        let ip: IpAddr = device
+            .tailscale_ipv4
+            .parse()
+            .map_err(|e| format!("Invalid IP '{}': {}", name, e))?;
+
+        ips.insert(ip);
+    };
+    Ok(ips)
 }
 
 
