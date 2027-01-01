@@ -1,9 +1,14 @@
 {
-    "devices": {
+    "wol_target_devices": {
         "server1": {
             "mac":"mac address",
             "ip": "local ip address",
             "broadcast": "subnet broadcast address"
+        }
+    },
+    "wol_sender_devices": {
+        "laptop1": {
+            "tailscale_ipv4": "tailscale ipv4 address"
         }
     }
 }
